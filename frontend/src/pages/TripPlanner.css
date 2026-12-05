@@ -1,0 +1,155 @@
+
+.trip-page {
+  min-height: 100vh;
+  background: #f4f8f5;
+  font-family: Arial, sans-serif;
+}
+
+.trip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 6%;
+  background: white;
+}
+
+.trip-header h2 {
+  color: #168653;
+}
+
+.trip-back {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #168653;
+  text-decoration: none;
+}
+
+.trip-container {
+  max-width: 800px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.trip-container > p {
+  color: #777;
+}
+
+.trip-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 25px;
+  padding: 28px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+.trip-form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+}
+
+.trip-form input,
+.trip-form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.trip-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.trip-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trip-budget {
+  margin-top: 10px;
+  padding: 20px;
+  background: #e7f5ec;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.trip-budget span {
+  color: #555;
+}
+
+.trip-budget h2 {
+  color: #168653;
+  font-size: 30px;
+  margin: 10px;
+}
+
+.trip-budget small {
+  color: #777;
+}
+
+.trip-submit {
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #168653;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.saved-trips {
+  margin-top: 35px;
+}
+
+.saved-trip-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 15px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+}
+
+.saved-trip-card h3 {
+  color: #168653;
+}
+
+.saved-trip-card p {
+  color: #777;
+}
+
+.saved-trip-card button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px;
+  border: none;
+  border-radius: 7px;
+  background: #ffe9e9;
+  color: #d33;
+  cursor: pointer;
+}
+
+@media (max-width: 550px) {
+  .trip-row {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-trip-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

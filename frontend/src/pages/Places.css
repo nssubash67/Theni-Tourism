@@ -1,0 +1,264 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.places-page {
+  background: #f5f9f7;
+  min-height: 100vh;
+  color: #173d38;
+}
+
+/* Banner */
+.places-banner {
+  min-height: 280px;
+  padding: 65px 7%;
+  display: flex;
+  align-items: center;
+  color: white;
+  background:
+    linear-gradient(90deg, rgba(0,45,38,.88), rgba(0,0,0,.2)),
+    url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeWvN7o6cd2QfYOkf9QuN_qEimGVlKnyqXz4XuAEBO6A&s=10https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6MHK-f3LBWb2Sr6pwPLepb_R0cSP5ENfSH6-yhMnSrQ&s=10")
+    center/cover;
+}
+
+.places-banner h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  margin-bottom: 15px;
+  font-weight: 800;
+}
+
+.places-banner p {
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* Filters */
+.filter-section {
+  position: relative;
+  background: white;
+  margin: -25px 5% 40px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 150px;
+  gap: 15px;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.09);
+}
+
+.filter-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #dce6e2;
+  border-radius: 10px;
+  padding: 0 13px;
+  color: #168b68;
+}
+
+.filter-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  padding: 14px 0;
+  font-size: 15px;
+}
+
+.filter-section select {
+  padding: 13px;
+  border: 1px solid #dce6e2;
+  border-radius: 10px;
+  background: white;
+  color: #334c46;
+  font-size: 14px;
+}
+
+.filter-btn {
+  background: #079e6a;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.filter-btn:hover {
+  background: #057d55;
+}
+
+/* Places Results */
+.places-results {
+  padding: 15px 5% 70px;
+}
+
+.results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.results-heading h2 {
+  font-size: 28px;
+  font-weight: 800;
+  color: #173d38;
+}
+
+.results-heading p {
+  color: #078c62;
+  font-weight: bold;
+}
+
+/* Tourist Cards */
+.tourist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.tourist-card {
+  background: white;
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0,0,0,.07);
+  border: 1px solid #e9efec;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.tourist-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 14px 32px rgba(0,0,0,.13);
+}
+
+.tourist-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  transition: transform .4s ease;
+}
+
+.tourist-card:hover img {
+  transform: scale(1.04);
+}
+
+.tourist-info {
+  padding: 21px;
+}
+
+.tourist-info h3 {
+  font-size: 21px;
+  margin: 5px 0 12px;
+  color: #173d38;
+  font-weight: 800;
+}
+
+.place-tag {
+  display: inline-block;
+  background: #e1f6e9;
+  color: #078753;
+  padding: 6px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.place-location,
+.place-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 14px;
+  color: #63766f;
+}
+
+.place-rating {
+  color: #e8a500;
+  font-weight: bold;
+}
+
+/* Details Button */
+.view-details-btn,
+.place-details-link {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: #079e6a;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 17px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.view-details-btn:hover,
+.place-details-link:hover {
+  background: #057d55;
+}
+
+/* Empty Results */
+.empty-results {
+  text-align: center;
+  padding: 70px 20px;
+  color: #63766f;
+  font-size: 17px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .tourist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-section {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .places-banner {
+    min-height: 220px;
+    padding: 45px 7%;
+  }
+
+  .places-banner h1 {
+    font-size: 32px;
+  }
+
+  .places-banner p {
+    font-size: 15px;
+  }
+
+  .filter-section {
+    grid-template-columns: 1fr;
+    margin: 0 15px 25px;
+    padding: 17px;
+  }
+
+  .filter-btn {
+    padding: 14px;
+  }
+
+  .tourist-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .tourist-card img {
+    height: 210px;
+  }
+
+  .results-heading h2 {
+    font-size: 22px;
+  }
+}

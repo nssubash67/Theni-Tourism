@@ -1,0 +1,159 @@
+
+.reviews-page {
+  min-height: 100vh;
+  background: #f4f8f5;
+  font-family: Arial, sans-serif;
+}
+
+.reviews-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 6%;
+  background: white;
+}
+
+.reviews-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #168653;
+}
+
+.reviews-back {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #168653;
+  text-decoration: none;
+}
+
+.reviews-container {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.reviews-container > p {
+  color: #777;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 25px;
+  padding: 28px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+.review-form label {
+  font-weight: bold;
+  color: #333;
+}
+
+.review-form input,
+.review-form select,
+.review-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  outline-color: #168653;
+}
+
+.rating-select {
+  display: flex;
+  gap: 8px;
+}
+
+.rating-select button {
+  border: none;
+  background: none;
+  color: #ccc;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.rating-select button.active-star {
+  color: #f4b400;
+}
+
+.submit-review {
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #168653;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit-review:hover {
+  background: #10683f;
+}
+
+.reviews-list {
+  margin-top: 35px;
+}
+
+.review-card {
+  margin-top: 18px;
+  padding: 22px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000008;
+}
+
+.review-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.review-top h3 {
+  margin-bottom: 5px;
+}
+
+.review-top p {
+  color: #888;
+  font-size: 13px;
+}
+
+.review-top button {
+  border: none;
+  background: #ffe9e9;
+  color: #d33;
+  padding: 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.review-stars {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+}
+
+.no-reviews {
+  padding: 25px;
+  background: white;
+  border-radius: 10px;
+  color: #777;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .reviews-container {
+    padding: 15px;
+  }
+
+  .review-form {
+    padding: 18px;
+  }
+}
