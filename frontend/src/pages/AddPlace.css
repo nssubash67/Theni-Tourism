@@ -1,0 +1,103 @@
+
+.add-place-container {
+  min-height: 80vh;
+  padding: 45px 20px;
+  background: #f7faf9;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.add-place-card {
+  width: 100%;
+  max-width: 700px;
+  background: #ffffff;
+  padding: 35px;
+  border-radius: 16px;
+  box-shadow: 0 5px 25px rgba(0, 61, 54, 0.10);
+}
+
+.add-place-card h2 {
+  color: #003d36;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.add-place-subtitle {
+  color: #71817e;
+  margin-bottom: 28px;
+}
+
+.add-place-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.add-place-form label {
+  color: #173d38;
+  font-weight: 600;
+  margin-bottom: -10px;
+}
+
+.add-place-form input,
+.add-place-form textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #d7e3df;
+  border-radius: 9px;
+  outline: none;
+  font-size: 15px;
+  font-family: inherit;
+  background: #ffffff;
+  box-sizing: border-box;
+  transition: 0.3s;
+}
+
+.add-place-form input:focus,
+.add-place-form textarea:focus {
+  border-color: #20d88e;
+  box-shadow: 0 0 0 3px rgba(32, 216, 142, 0.12);
+}
+
+.add-place-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.add-place-btn {
+  padding: 14px;
+  background: #003d36;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.add-place-btn:hover {
+  background: #20b978;
+  transform: translateY(-2px);
+}
+
+.add-place-message {
+  color: #d93025;
+  margin-top: 15px;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .add-place-container {
+    padding: 25px 12px;
+  }
+
+  .add-place-card {
+    padding: 22px 17px;
+  }
+
+  .add-place-card h2 {
+    font-size: 23px;
+  }
+}

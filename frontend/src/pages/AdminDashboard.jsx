@@ -9,7 +9,8 @@ import {
   Plus,
   LayoutDashboard,
   RefreshCw,
-  Trash2
+  Trash2,
+  Pencil
 } from "lucide-react";
 import "./AdminDashboard.css";
 
@@ -169,6 +170,36 @@ function AdminDashboard() {
     }
   };
 
+
+// Delete Tourist Place
+const deletePlace = async (id) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this tourist place?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    const response = await fetch(`${API}places/${id}/`, {
+      method: "DELETE"
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to delete place");
+    }
+
+    setPlaces((previous) =>
+      previous.filter((place) => place.id !== id)
+    );
+
+    alert("Tourist place deleted successfully!");
+
+  } catch (error) {
+    console.error("Delete place error:", error);
+    alert("Unable to delete place. Please try again.");
+  }
+};
+
   // Dashboard Statistics
   const stats = [
     {
@@ -279,6 +310,7 @@ function AdminDashboard() {
                     <th>Place Name</th>
                     <th>Location</th>
                     <th>Entry Fee</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
 
@@ -289,6 +321,23 @@ function AdminDashboard() {
                       <td>{place.name}</td>
                       <td>{place.location}</td>
                       <td>₹{place.entry_fee}</td>
+                      <td>
+                        <Link
+                          to={`/admin/places/edit/${place.id}`}
+                          className="admin-edit-btn"
+                        >
+                          <Pencil size={16} />
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          className="admin-delete-btn"
+                          onClick={() => deletePlace(place.id)}
+                        >
+                          <Trash2 size={16} />
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

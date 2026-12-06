@@ -261,3 +261,58 @@
 .admin-delete-btn:hover {
   background: #ffc9c9;
 }
+
+/* Edit Place Button */
+.admin-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  background: #e8f5ee;
+  color: #087443;
+  border: 1px solid #b7e4cc;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-edit-btn:hover {
+  background: #087443;
+  color: #ffffff;
+}
+
+/* Delete Place Button */
+.admin-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  background: #fff0f0;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-delete-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Action Column */
+.admin-table-wrapper td:last-child {
+  white-space: nowrap;
+}
+
+.admin-table-wrapper td:last-child a,
+.admin-table-wrapper td:last-child button {
+  margin-right: 6px;
+}

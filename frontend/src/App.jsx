@@ -10,6 +10,8 @@ import Favorites from "./pages/Favorites";
 import Reviews from "./pages/Reviews";
 import TripPlanner from "./pages/TripPlanner";
 import AdminDashboard from "./pages/AdminDashboard";
+import AddPlace from "./pages/AddPlace";
+import EditPlace from "./pages/EditPlace";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
@@ -27,6 +29,8 @@ function App() {
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/trip-planner" element={<TripPlanner />} />
           <Route path="/admin-dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/places/add" element={<AddPlace />} />
+          <Route path="/admin/places/edit/:id" element={<EditPlace />} />
         </Routes>
       <Footer />  
     </BrowserRouter>
