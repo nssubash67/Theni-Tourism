@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import "./Reviews.css";
 
-const API_URL = "http://127.0.0.1:8000/api/reviews/";
+const API_URL = "https://theni-tourism-byqj.onrender.com/api/reviews/";
 
 function Reviews() {
   const [reviews, setReviews] = useState([]);

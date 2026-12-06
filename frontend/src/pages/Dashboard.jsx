@@ -24,7 +24,7 @@ function Dashboard() {
     const fetchPlaceCount = async () => {
       try {
         const response = await fetch(
-          "http://127.0.0.1:8000/api/places/"
+          "https://theni-tourism-byqj.onrender.com/api/places/"
         );
 
         if (!response.ok) {
@@ -65,7 +65,7 @@ function Dashboard() {
 
         // Reviews Count from Django API
         const reviewResponse = await fetch(
-          "http://127.0.0.1:8000/api/reviews/"
+          "https://theni-tourism-byqj.onrender.com/api/reviews/"
         );
 
         if (!reviewResponse.ok) {
@@ -86,7 +86,7 @@ function Dashboard() {
 
         // Trips Count from Django / MySQL API
         const tripResponse = await fetch(
-          "http://127.0.0.1:8000/api/trips/"
+          "https://theni-tourism-byqj.onrender.com/api/trips/"
         );
 
         if (!tripResponse.ok) {

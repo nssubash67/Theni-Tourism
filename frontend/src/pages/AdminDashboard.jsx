@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import "./AdminDashboard.css";
 
-const API = "http://127.0.0.1:8000/api/";
+const API = "https://theni-tourism-byqj.onrender.com/api/";
 
 function AdminDashboard() {
   const [places, setPlaces] = useState([]);

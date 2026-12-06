@@ -27,7 +27,7 @@ function PlaceDetails() {
 
   // Get Tourist Place details from Django API
   useEffect(() => {
-    fetch(`http://127.0.0.1:8000/api/places/${id}/`)
+    fetch(`https://theni-tourism-byqj.onrender.com/api/places/${id}/`)
       .then((response) => {
         if (response.status === 404) {
           throw new Error("Tourist place not found");

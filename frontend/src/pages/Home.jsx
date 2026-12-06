@@ -45,7 +45,7 @@ function Home() {
 
   // Fetch tourist places from Django API
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/places/")
+    fetch("https://theni-tourism-byqj.onrender.com/api/places/")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Unable to load tourist places");

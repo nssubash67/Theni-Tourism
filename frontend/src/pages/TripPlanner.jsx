@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import "./TripPlanner.css";
 
-const API_URL = "http://127.0.0.1:8000/api/trips/";
+const API_URL = "https://theni-tourism-byqj.onrender.com/api/trips/";
 
 function TripPlanner() {
   const [place, setPlace] = useState("Suruli Falls");
