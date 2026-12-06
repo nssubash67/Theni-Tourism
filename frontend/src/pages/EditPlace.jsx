@@ -64,7 +64,8 @@ function EditPlace() {
       const response = await fetch(`${API}places/${id}/`, {
         method: "PUT",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Token ${localStorage.getItem("authToken")}`
         },
         body: JSON.stringify({
           ...formData,

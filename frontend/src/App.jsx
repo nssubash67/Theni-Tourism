@@ -14,6 +14,7 @@ import AddPlace from "./pages/AddPlace";
 import EditPlace from "./pages/EditPlace";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -28,7 +29,7 @@ function App() {
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/trip-planner" element={<TripPlanner />} />
-          <Route path="/admin-dashboard" element={<AdminDashboard />} />
+          <Route path="/admin-dashboard" element={<ProtectedRoute adminOnly={true}><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/places/add" element={<AddPlace />} />
           <Route path="/admin/places/edit/:id" element={<EditPlace />} />
         </Routes>

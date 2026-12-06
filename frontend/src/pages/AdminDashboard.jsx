@@ -181,7 +181,10 @@ const deletePlace = async (id) => {
 
   try {
     const response = await fetch(`${API}places/${id}/`, {
-      method: "DELETE"
+      method: "DELETE",
+      headers: {
+        "Authorization": `Token ${localStorage.getItem("authToken")}`
+      }
     });
 
     if (!response.ok) {

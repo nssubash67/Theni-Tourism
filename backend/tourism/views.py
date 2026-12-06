@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from rest_framework import viewsets, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated,BasePermission
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 
@@ -13,9 +13,29 @@ from .serializers import TouristPlaceSerializer,ReviewSerializer,TripSerializer
 from .auth_serializers import RegisterSerializer
 
 
+class IsAdminOrReadOnly(BasePermission):
+    """
+    Anyone can view tourist places.
+    Only admin users can add, edit or delete.
+    """
+
+    def has_permission(self, request, view):
+        if request.method in ["GET", "HEAD", "OPTIONS"]:
+            return True
+
+        return (
+            request.user
+            and request.user.is_authenticated
+            and request.user.is_staff
+        )
+
+
 class TouristPlaceViewSet(viewsets.ModelViewSet):
     queryset = TouristPlace.objects.all()
     serializer_class = TouristPlaceSerializer
+
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAdminOrReadOnly]
 
 class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all().order_by("-date")
@@ -71,7 +91,9 @@ class LoginView(APIView):
                 "user": {
                     "id": user.id,
                     "full_name": user.first_name,
-                    "email": user.email
+                    "email": user.email,
+                    "is_staff": user.is_staff,
+                    "is_superuser": user.is_superuser
                 }
             })
 

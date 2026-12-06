@@ -76,8 +76,11 @@ function Login() {
         );
 
         setSuccess("Login successful!");
-
-        navigate("/dashboard");
+        if (data.user.is_staff || data.user.is_superuser) {
+          navigate("/admin-dashboard");
+        } else {
+          navigate("/dashboard");
+        }
       }
     } catch (err) {
       setError(
