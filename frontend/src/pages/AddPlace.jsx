@@ -26,16 +26,18 @@ function AddPlace() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const token = localStorage.getItem("authToken");
+    console.log("Token exists:", !!token);
 
     try {
       const response = await fetch(
         "https://theni-tourism-byqj.onrender.com/api/places/",
         {
           method: "POST",
-          headers: {
+         headers: {
             "Content-Type": "application/json",
-            "Authorization": `Token ${localStorage.getItem("authToken")}
-          },
+            "Authorization": `Token ${token}`
+        },
           body: JSON.stringify({
             ...formData,
             entry_fee: Number(formData.entry_fee)
@@ -45,8 +47,12 @@ function AddPlace() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        console.log(errorData);
-        setMessage("Failed to add place. Please check the details.");
+        console.log("Status:", response.status);
+        console.log("Backend Error:", errorData);
+
+        setMessage(
+            `Failed: ${response.status} - ${JSON.stringify(errorData)}`
+        );
         return;
       }
 
