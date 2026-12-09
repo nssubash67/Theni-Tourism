@@ -4,6 +4,12 @@ from django.conf import settings
 
 
 class TouristPlace(models.Model):
+    id = models.BigAutoField(
+        auto_created=True,
+        primary_key=True,
+        serialize=False,
+        verbose_name="ID"
+    )
     name = models.CharField(max_length=200)
     location = models.CharField(max_length=200)
     description = models.TextField()
@@ -73,7 +79,8 @@ class Favorite(models.Model):
     place = models.ForeignKey(
         TouristPlace,
         on_delete=models.CASCADE,
-        related_name="favorites"
+        related_name="favorites",
+        db_constraint=False
     )
 
     class Meta:
