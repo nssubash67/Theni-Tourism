@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Star,
   Trash2,
@@ -12,6 +12,8 @@ import "./Reviews.css";
 const API_URL = "https://theni-tourism-byqj.onrender.com/api/reviews/";
 
 function Reviews() {
+  const navigate = useNavigate();
+
   const [reviews, setReviews] = useState([]);
 
   const [name, setName] = useState("");
@@ -23,7 +25,37 @@ function Reviews() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  // Fetch Reviews from MySQL API
+  const token = localStorage.getItem("authToken");
+
+  let currentUser = null;
+
+  try {
+    currentUser = JSON.parse(
+      localStorage.getItem("user") || "null"
+    );
+  } catch {
+    currentUser = null;
+  }
+
+  const isLoggedIn = Boolean(token && currentUser);
+
+  const isAdmin = Boolean(
+    currentUser?.is_staff || currentUser?.is_superuser
+  );
+
+  // Check review ownership
+  const canDeleteReview = (review) => {
+    return (
+      isAdmin ||
+      (
+        isLoggedIn &&
+        review.user != null &&
+        Number(review.user) === Number(currentUser.id)
+      )
+    );
+  };
+
+  // Fetch all public reviews
   const fetchReviews = async () => {
     try {
       setLoading(true);
@@ -51,9 +83,15 @@ function Reviews() {
     fetchReviews();
   }, []);
 
-  // Submit Review to MySQL
+  // Submit review - Login required
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isLoggedIn) {
+      alert("Please login to submit a review.");
+      navigate("/login");
+      return;
+    }
 
     try {
       setSubmitting(true);
@@ -62,7 +100,8 @@ function Reviews() {
       const response = await fetch(API_URL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          Authorization: `Token ${token}`
         },
         body: JSON.stringify({
           name,
@@ -94,8 +133,14 @@ function Reviews() {
     }
   };
 
-  // Delete Review from MySQL
+  // Delete own review or admin can delete any review
   const deleteReview = async (id) => {
+    if (!token) {
+      alert("Please login first.");
+      navigate("/login");
+      return;
+    }
+
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this review?"
     );
@@ -106,7 +151,10 @@ function Reviews() {
       const response = await fetch(
         `${API_URL}${id}/`,
         {
-          method: "DELETE"
+          method: "DELETE",
+          headers: {
+            Authorization: `Token ${token}`
+          }
         }
       );
 
@@ -127,8 +175,12 @@ function Reviews() {
   return (
     <div className="reviews-page">
       <header className="reviews-header">
-        <Link to="/dashboard" className="reviews-back">
-          <ArrowLeft size={18} /> Dashboard
+        <Link
+          to={isLoggedIn ? "/dashboard" : "/"}
+          className="reviews-back"
+        >
+          <ArrowLeft size={18} />
+          {isLoggedIn ? "Dashboard" : "Home"}
         </Link>
 
         <h2>
@@ -145,6 +197,13 @@ function Reviews() {
 
         {error && (
           <p className="admin-error">{error}</p>
+        )}
+
+        {!isLoggedIn && (
+          <p>
+            Please <Link to="/login">Login</Link> to submit a review.
+            You can view all reviews without logging in.
+          </p>
         )}
 
         <form
@@ -251,12 +310,15 @@ function Reviews() {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => deleteReview(review.id)}
-                  >
-                    <Trash2 size={18} />
-                  </button>
+                  {canDeleteReview(review) && (
+                    <button
+                      type="button"
+                      onClick={() => deleteReview(review.id)}
+                      title="Delete review"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  )}
                 </div>
 
                 <div className="review-stars">

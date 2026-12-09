@@ -1,3 +1,4 @@
+
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -15,25 +16,70 @@ import EditPlace from "./pages/EditPlace";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
   return (
     <BrowserRouter>
+    <ScrollToTop />
       <Navbar />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/places" element={<Places />} />
-          <Route path="/places/:id" element={<PlaceDetails />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/favorites" element={<Favorites />} />
-          <Route path="/reviews" element={<Reviews />} />
-          <Route path="/trip-planner" element={<TripPlanner />} />
-          <Route path="/admin-dashboard" element={<ProtectedRoute adminOnly={true}><AdminDashboard /></ProtectedRoute>} />
-          <Route path="/admin/places/add" element={<AddPlace />} />
-          <Route path="/admin/places/edit/:id" element={<EditPlace />} />
-        </Routes>
-      <Footer />  
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/places" element={<Places />} />
+        <Route path="/places/:id" element={<PlaceDetails />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+
+        <Route
+          path="/favorites"
+          element={
+            <ProtectedRoute>
+              <Favorites />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="/reviews" element={<Reviews />} />
+
+        <Route
+          path="/trip-planner"
+          element={
+            <ProtectedRoute>
+              <TripPlanner />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin-dashboard"
+          element={
+            <ProtectedRoute adminOnly={true}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/places/add"
+          element={
+            <ProtectedRoute adminOnly={true}>
+              <AddPlace />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/places/edit/:id"
+          element={
+            <ProtectedRoute adminOnly={true}>
+              <EditPlace />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+
+      <Footer />
     </BrowserRouter>
   );
 }

@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   MapPin,
   CalendarDays,
@@ -14,6 +14,9 @@ import "./TripPlanner.css";
 const API_URL = "https://theni-tourism-byqj.onrender.com/api/trips/";
 
 function TripPlanner() {
+  const navigate = useNavigate();
+  const token = localStorage.getItem("authToken");
+
   const [place, setPlace] = useState("Suruli Falls");
   const [date, setDate] = useState("");
   const [days, setDays] = useState(2);
@@ -24,10 +27,26 @@ function TripPlanner() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Fetch trips from Django / MySQL
+  // Fetch logged-in user's trips
   const fetchTrips = async () => {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(API_URL, {
+        headers: {
+          Authorization: `Token ${token}`
+        }
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("user");
+        navigate("/login");
+        return;
+      }
 
       if (!response.ok) {
         throw new Error("Unable to fetch trips");
@@ -35,7 +54,9 @@ function TripPlanner() {
 
       const data = await response.json();
 
-      setTrips(Array.isArray(data) ? data : data.results || []);
+      setTrips(
+        Array.isArray(data) ? data : data.results || []
+      );
     } catch (error) {
       console.error("Fetch trips error:", error);
       alert("Unable to load trips. Please check backend server.");
@@ -51,9 +72,15 @@ function TripPlanner() {
   const totalBudget =
     Number(budget) * Number(persons) * Number(days);
 
-  // Save trip to Django / MySQL
+  // Save trip
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!token) {
+      alert("Please login to save your trip.");
+      navigate("/login");
+      return;
+    }
 
     const newTrip = {
       place,
@@ -69,22 +96,23 @@ function TripPlanner() {
       const response = await fetch(API_URL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          Authorization: `Token ${token}`
         },
         body: JSON.stringify(newTrip)
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        throw new Error("Trip save failed");
+        throw new Error(JSON.stringify(data));
       }
 
-      const savedTrip = await response.json();
-
-      setTrips((previous) => [savedTrip, ...previous]);
+      setTrips((previous) => [data, ...previous]);
 
       window.dispatchEvent(new Event("tripsUpdated"));
 
-      alert("Trip saved successfully in MySQL!");
+      alert("Trip saved successfully!");
 
       setDate("");
       setDays(2);
@@ -93,14 +121,19 @@ function TripPlanner() {
 
     } catch (error) {
       console.error("Save trip error:", error);
-      alert("Unable to save trip. Please check backend server.");
+      alert("Unable to save trip. Please try again.");
     } finally {
       setSaving(false);
     }
   };
 
-  // Delete trip from Django / MySQL
+  // Delete own trip (admin can also manage all trips)
   const deleteTrip = async (id) => {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this trip?"
     );
@@ -109,7 +142,10 @@ function TripPlanner() {
 
     try {
       const response = await fetch(`${API_URL}${id}/`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: {
+          Authorization: `Token ${token}`
+        }
       });
 
       if (!response.ok) {

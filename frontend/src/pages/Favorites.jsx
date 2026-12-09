@@ -1,57 +1,121 @@
 
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart, MapPin, Trash2, ArrowLeft } from "lucide-react";
 import "./Favorites.css";
 
+const API_URL = "https://theni-tourism-byqj.onrender.com/api/";
+
 function Favorites() {
+  const navigate = useNavigate();
+
   const [places, setPlaces] = useState([]);
-  const [favorites, setFavorites] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("theniFavorites") || "[]");
-    } catch {
-      return [];
-    }
-  });
+  const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Get Tourist Places from Django API
+  const token = localStorage.getItem("authToken");
+
+  // Fetch user's favorites and all tourist places
   useEffect(() => {
-    fetch("https://theni-tourism-byqj.onrender.com/api/places/")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to load places");
+    const fetchFavorites = async () => {
+      if (!token) {
+        navigate("/login");
+        return;
+      }
+
+      try {
+        const headers = {
+          Authorization: `Token ${token}`,
+        };
+
+        const [placesResponse, favoritesResponse] = await Promise.all([
+          fetch(`${API_URL}places/`),
+          fetch(`${API_URL}favorites/`, { headers }),
+        ]);
+
+        if (
+          placesResponse.status === 401 ||
+          favoritesResponse.status === 401
+        ) {
+          localStorage.removeItem("authToken");
+          localStorage.removeItem("user");
+          navigate("/login");
+          return;
         }
-        return response.json();
-      })
-      .then((data) => {
-        setPlaces(Array.isArray(data) ? data : data.results || []);
+
+        if (!placesResponse.ok || !favoritesResponse.ok) {
+          throw new Error("Failed to load favorites");
+        }
+
+        const placesData = await placesResponse.json();
+        const favoritesData = await favoritesResponse.json();
+
+        setPlaces(
+          Array.isArray(placesData)
+            ? placesData
+            : placesData.results || []
+        );
+
+        setFavorites(
+          Array.isArray(favoritesData)
+            ? favoritesData
+            : favoritesData.results || []
+        );
+      } catch (error) {
+        console.error("Favorites error:", error);
+      } finally {
         setLoading(false);
-      })
-      .catch((error) => {
-        console.error(error);
-        setLoading(false);
-      });
-  }, []);
+      }
+    };
 
-  // Save favorites
-  useEffect(() => {
-    localStorage.setItem("theniFavorites", JSON.stringify(favorites));
-  }, [favorites]);
+    fetchFavorites();
+  }, [token, navigate]);
 
-  // Remove Favorite
-  const removeFavorite = (id) => {
-    const updatedFavorites = favorites.filter(
-      (item) => item !== String(id)
-    );
+  // Remove favorite from Django API
+  const removeFavorite = async (favoriteId) => {
+    try {
+      const response = await fetch(
+        `${API_URL}favorites/${favoriteId}/`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Token ${token}`,
+          },
+        }
+      );
 
-    setFavorites(updatedFavorites);
+      if (response.status === 401) {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("user");
+        navigate("/login");
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error("Failed to remove favorite");
+      }
+
+      setFavorites((previous) =>
+        previous.filter((item) => item.id !== favoriteId)
+      );
+    } catch (error) {
+      console.error("Remove favorite error:", error);
+      alert("Unable to remove favorite. Please try again.");
+    }
   };
 
-  // Show saved places
-  const savedPlaces = places.filter((place) =>
-    favorites.includes(String(place.id))
-  );
+  // Match favorite records with tourist places
+  const savedPlaces = favorites
+    .map((favorite) => {
+      const place = places.find(
+        (item) => String(item.id) === String(favorite.place)
+      );
+
+      return place
+        ? { ...place, favoriteId: favorite.id }
+        : null;
+    })
+    .filter(Boolean);
 
   return (
     <div className="favorites-page">
@@ -84,7 +148,7 @@ function Favorites() {
         ) : (
           <div className="favorites-grid">
             {savedPlaces.map((place) => (
-              <div className="favorite-card" key={place.id}>
+              <div className="favorite-card" key={place.favoriteId}>
                 <img
                   src={
                     place.image ||
@@ -106,7 +170,9 @@ function Favorites() {
                       View Details
                     </Link>
 
-                    <button onClick={() => removeFavorite(place.id)}>
+                    <button
+                      onClick={() => removeFavorite(place.favoriteId)}
+                    >
                       <Trash2 size={17} />
                       Remove
                     </button>

@@ -1,21 +1,25 @@
 
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import UserCountView
-from .views import ReviewViewSet
-from .views import TripViewSet
 
 from .views import (
+    UserCountView,
+    ReviewViewSet,
+    TripViewSet,
+    FavoriteViewSet,
     TouristPlaceViewSet,
     RegisterView,
     LoginView,
-    LogoutView
+    LogoutView,
 )
 
 router = DefaultRouter()
+
 router.register(r'places', TouristPlaceViewSet)
 router.register(r'reviews', ReviewViewSet)
-router.register(r'trips', TripViewSet)
+router.register(r'trips', TripViewSet,basename='trip')
+router.register(r'favorites', FavoriteViewSet, basename='favorite')
+
 
 urlpatterns = [
     path('register/', RegisterView.as_view(), name='register'),

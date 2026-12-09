@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   MapPin,
   CalendarDays,
@@ -9,64 +9,155 @@ import {
 } from "lucide-react";
 import "./PlaceDetails.css";
 
+const API_URL = "https://theni-tourism-byqj.onrender.com/api/";
+
 function PlaceDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [place, setPlace] = useState(null);
+  const [favorite, setFavorite] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  // Load saved favorite IDs
-  const [favorites, setFavorites] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("theniFavorites") || "[]");
-    } catch {
-      return [];
-    }
-  });
+  const token = localStorage.getItem("authToken");
 
-  // Get Tourist Place details from Django API
+  // Load Tourist Place and current user's favorites
   useEffect(() => {
-    fetch(`https://theni-tourism-byqj.onrender.com/api/places/${id}/`)
-      .then((response) => {
-        if (response.status === 404) {
+    const fetchData = async () => {
+      try {
+        const placeResponse = await fetch(
+          `${API_URL}places/${id}/`
+        );
+
+        if (placeResponse.status === 404) {
           throw new Error("Tourist place not found");
         }
 
-        if (!response.ok) {
+        if (!placeResponse.ok) {
           throw new Error("Failed to load tourist place");
         }
 
-        return response.json();
-      })
-      .then((data) => {
-        setPlace(data);
-        setLoading(false);
-      })
-      .catch((err) => {
+        const placeData = await placeResponse.json();
+        setPlace(placeData);
+
+        // Fetch favorites only when logged in
+        if (token) {
+          const favoriteResponse = await fetch(
+            `${API_URL}favorites/`,
+            {
+              headers: {
+                Authorization: `Token ${token}`,
+              },
+            }
+          );
+
+          if (favoriteResponse.status === 401) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("user");
+            navigate("/login");
+            return;
+          }
+
+          if (!favoriteResponse.ok) {
+            throw new Error("Failed to load favorites");
+          }
+
+          const favoriteData = await favoriteResponse.json();
+
+          const favoriteList = Array.isArray(favoriteData)
+            ? favoriteData
+            : favoriteData.results || [];
+
+          const existingFavorite = favoriteList.find(
+            (item) => String(item.place) === String(placeData.id)
+          );
+
+          setFavorite(existingFavorite || null);
+        }
+      } catch (err) {
         setError(err.message);
+      } finally {
         setLoading(false);
-      });
-  }, [id]);
+      }
+    };
 
-  // Check whether this place is already a favorite
-  const isFavorite = place
-    ? favorites.includes(String(place.id))
-    : false;
+    fetchData();
+  }, [id, token, navigate]);
 
-  // Add or Remove Favorite
-  const toggleFavorite = () => {
-    const placeId = String(place.id);
+  const isFavorite = Boolean(favorite);
 
-    const updatedFavorites = isFavorite
-      ? favorites.filter((item) => item !== placeId)
-      : [...favorites, placeId];
+  // Add or Remove Favorite through Django API
+  const toggleFavorite = async () => {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
 
-    setFavorites(updatedFavorites);
-    localStorage.setItem(
-      "theniFavorites",
-      JSON.stringify(updatedFavorites)
-    );
+    if (saving) return;
+
+    setSaving(true);
+
+    try {
+      if (isFavorite) {
+        const response = await fetch(
+          `${API_URL}favorites/${favorite.id}/`,
+          {
+            method: "DELETE",
+            headers: {
+              Authorization: `Token ${token}`,
+            },
+          }
+        );
+
+        if (response.status === 401) {
+          localStorage.removeItem("authToken");
+          localStorage.removeItem("user");
+          navigate("/login");
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Failed to remove favorite");
+        }
+
+        setFavorite(null);
+      } else {
+        const response = await fetch(
+          `${API_URL}favorites/`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Token ${token}`,
+            },
+            body: JSON.stringify({
+              place: place.id,
+            }),
+          }
+        );
+
+        if (response.status === 401) {
+          localStorage.removeItem("authToken");
+          localStorage.removeItem("user");
+          navigate("/login");
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Failed to add favorite");
+        }
+
+        const data = await response.json();
+        setFavorite(data);
+      }
+    } catch (err) {
+      console.error("Favorite error:", err);
+      alert(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) {
@@ -100,7 +191,6 @@ function PlaceDetails() {
           Back to Tourist Places
         </Link>
 
-        {/* Hero Section */}
         <div className="details-hero">
           <img
             src={
@@ -124,7 +214,6 @@ function PlaceDetails() {
           </div>
         </div>
 
-        {/* Details Content */}
         <div className="details-content">
           <section className="details-main">
 
@@ -137,10 +226,10 @@ function PlaceDetails() {
                 <h2>About {place.name}</h2>
               </div>
 
-              {/* Favorite Button */}
               <button
                 type="button"
                 onClick={toggleFavorite}
+                disabled={saving}
                 className="favorite-btn"
                 aria-pressed={isFavorite}
               >
@@ -150,7 +239,9 @@ function PlaceDetails() {
                   color={isFavorite ? "red" : "currentColor"}
                 />
 
-                {isFavorite
+                {saving
+                  ? "Please wait..."
+                  : isFavorite
                   ? "Remove Favorite"
                   : "Add to Favorites"}
               </button>
@@ -160,7 +251,6 @@ function PlaceDetails() {
               {place.description}
             </p>
 
-            {/* Entry Fee */}
             <div className="address-section">
               <div>
                 <h3>Entry Fee</h3>
@@ -168,7 +258,6 @@ function PlaceDetails() {
               </div>
             </div>
 
-            {/* Location */}
             <div className="address-section">
               <MapPin size={22} />
 
@@ -179,7 +268,6 @@ function PlaceDetails() {
             </div>
           </section>
 
-          {/* Visit Information */}
           <aside className="details-sidebar">
             <div className="visit-card">
               <h2>Plan Your Visit</h2>

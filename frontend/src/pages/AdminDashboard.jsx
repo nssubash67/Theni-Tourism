@@ -95,35 +95,43 @@ function AdminDashboard() {
   };
 
   // Fetch Trips from MySQL
-  const fetchTrips = async () => {
-    try {
-      setTripLoading(true);
+ 
+const fetchTrips = async () => {
+  try {
+    setTripLoading(true);
 
-      const response = await fetch(`${API}trips/`);
+    const token = localStorage.getItem("authToken");
 
-      if (!response.ok) {
-        throw new Error("Failed to fetch trips");
-      }
+    const response = await fetch(`${API}trips/`, {
+      headers: {
+        Authorization: `Token ${token}`,
+      },
+    });
 
-      const data = await response.json();
-
-      const tripList = Array.isArray(data)
-        ? data
-        : data.results || [];
-
-      const total = Array.isArray(data)
-        ? data.length
-        : data.count ?? tripList.length;
-
-      setTrips(tripList);
-      setTripCount(total);
-
-    } catch (error) {
-      console.error("Trip fetch error:", error);
-    } finally {
-      setTripLoading(false);
+    if (!response.ok) {
+      throw new Error("Failed to fetch trips");
     }
-  };
+
+    const data = await response.json();
+
+    const tripList = Array.isArray(data)
+      ? data
+      : data.results || [];
+
+    const total = Array.isArray(data)
+      ? data.length
+      : data.count ?? tripList.length;
+
+    setTrips(tripList);
+    setTripCount(total);
+
+  } catch (error) {
+    console.error("Trip fetch error:", error);
+  } finally {
+    setTripLoading(false);
+  }
+};
+
 
   // Load Dashboard Data
   const loadDashboard = () => {
@@ -138,37 +146,44 @@ function AdminDashboard() {
   }, []);
 
   // Delete Trip from MySQL
-  const deleteTrip = async (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this trip?"
+  
+const deleteTrip = async (id) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this trip?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    const token = localStorage.getItem("authToken");
+
+    const response = await fetch(`${API}trips/${id}/`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Token ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to delete trip");
+    }
+
+    setTrips((previous) =>
+      previous.filter((trip) => trip.id !== id)
     );
 
-    if (!confirmDelete) return;
+    setTripCount((previous) => Math.max(0, previous - 1));
 
-    try {
-      const response = await fetch(`${API}trips/${id}/`, {
-        method: "DELETE"
-      });
+    window.dispatchEvent(new Event("tripsUpdated"));
 
-      if (!response.ok) {
-        throw new Error("Unable to delete trip");
-      }
+    alert("Trip deleted successfully!");
 
-      setTrips((previous) =>
-        previous.filter((trip) => trip.id !== id)
-      );
+  } catch (error) {
+    console.error("Delete trip error:", error);
+    alert("Unable to delete trip. Please try again.");
+  }
+};
 
-      setTripCount((previous) => Math.max(0, previous - 1));
-
-      window.dispatchEvent(new Event("tripsUpdated"));
-
-      alert("Trip deleted successfully!");
-
-    } catch (error) {
-      console.error("Delete trip error:", error);
-      alert("Unable to delete trip. Please try again.");
-    }
-  };
 
 
 // Delete Tourist Place

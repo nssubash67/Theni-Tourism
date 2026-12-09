@@ -1,5 +1,6 @@
 
 from django.db import models
+from django.conf import settings
 
 
 class TouristPlace(models.Model):
@@ -22,6 +23,14 @@ class TouristPlace(models.Model):
 
 
 class Review(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviews",
+        db_constraint=False
+    )
     name = models.CharField(max_length=100)
     place = models.CharField(max_length=200)
     rating = models.PositiveSmallIntegerField()
@@ -31,7 +40,16 @@ class Review(models.Model):
     def __str__(self):
         return f"{self.name} - {self.place}"
 
+
 class Trip(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="trips",
+        db_constraint=False
+    )
     place = models.CharField(max_length=200)
     date = models.DateField()
     days = models.PositiveIntegerField()
@@ -43,3 +61,28 @@ class Trip(models.Model):
 
     def __str__(self):
         return f"{self.place} - {self.date}"
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="favorites",
+        db_constraint=False
+    )
+    place = models.ForeignKey(
+        TouristPlace,
+        on_delete=models.CASCADE,
+        related_name="favorites"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "place"],
+                name="unique_user_favorite_place"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} - {self.place.name}"
