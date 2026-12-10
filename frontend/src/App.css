@@ -459,3 +459,33 @@ footer {
     font-size: 23px;
   }
 }
+
+/* Mobile Search Bar Responsive Fix */
+@media (max-width: 650px) {
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .search-box {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px 8px 8px 12px;
+    gap: 8px;
+  }
+
+  .search-box input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  .search-box button {
+    flex-shrink: 0;
+    padding: 13px 16px;
+    font-size: 14px;
+  }
+}

@@ -53,17 +53,38 @@ function Dashboard() {
 
   // Fetch Dashboard Counts
   useEffect(() => {
-
     const updateDashboard = async () => {
       try {
-        // Favorites Count from localStorage
-        const favorites = JSON.parse(
-          localStorage.getItem("theniFavorites") || "[]"
+        const token = localStorage.getItem("authToken");
+
+        // Favorites Count from Django API
+        const favoriteResponse = await fetch(
+          "https://theni-tourism-byqj.onrender.com/api/favorites/",
+          {
+            headers: {
+              Authorization: `Token ${token}`
+            }
+          }
         );
 
-        setFavoriteCount(favorites.length);
+        if (!favoriteResponse.ok) {
+          throw new Error("Failed to fetch favorites");
+        }
+
+        const favoriteData = await favoriteResponse.json();
+
+        const favorites = Array.isArray(favoriteData)
+          ? favoriteData
+          : favoriteData.results || [];
+
+        setFavoriteCount(
+          Array.isArray(favoriteData)
+            ? favoriteData.length
+            : favoriteData.count ?? favorites.length
+        );
 
         // Reviews Count from Django API
+        // Existing Reviews logic - unchanged
         const reviewResponse = await fetch(
           "https://theni-tourism-byqj.onrender.com/api/reviews/"
         );
@@ -84,9 +105,14 @@ function Dashboard() {
 
         setReviewCount(totalReviews);
 
-        // Trips Count from Django / MySQL API
+        // Trips Count from Django API
         const tripResponse = await fetch(
-          "https://theni-tourism-byqj.onrender.com/api/trips/"
+          "https://theni-tourism-byqj.onrender.com/api/trips/",
+          {
+            headers: {
+              Authorization: `Token ${token}`
+            }
+          }
         );
 
         if (!tripResponse.ok) {
@@ -183,7 +209,7 @@ function Dashboard() {
             </Link>
           </div>
 
-          {/* Reviews */}
+          {/* Reviews - unchanged */}
           <div className="dashboard-card">
             <Star />
 
